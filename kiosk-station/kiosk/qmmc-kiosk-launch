@@ -1,0 +1,12 @@
+#!/bin/sh
+
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if /usr/bin/wlr-randr --output HDMI-A-1 --mode 1920x1080@60Hz --scale 1; then
+        break
+    fi
+    sleep 1
+done
+
+exec /opt/QMMCRehab/qmmc-rehab \
+    --ozone-platform=wayland --enable-speech-dispatcher \
+    --enable-logging=stderr --v=0
