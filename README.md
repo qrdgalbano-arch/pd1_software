@@ -1,65 +1,77 @@
-# QMMC Rehab Kiosk Prototype (branch `kiosk-prototype`)
+# QMMC PD1 Proof of Concept
 
-Rule-based rehabilitation kiosk prototype. It uses a browser camera feed and MediaPipe pose tracking to guide Straight Leg Raise (SLR) and Prone Leg Flexion (PLF) exercises. It has no backend, database or ML classifier.
+## Project Description
 
-**Prototype status:** the ROM thresholds and the SLR summary rule are not clinically validated. Do not use them for diagnosis.
+This repository contains the proof-of-concept implementation of a mobile and web-based rehabilitation monitoring system for osteoarthritis patients.
 
-## Repository layout
+The proof of concept demonstrates the non-AI components of the planned system:
 
-    kiosk/prototype/            Web app (index.html, app.js, config.js, avatar3d.js, voice-clips.js, style.css, assets/)
-    kiosk-station/kiosk/        Kiosk launcher and systemd files
-        qmmc-kiosk-launch       Sets 1920x1080@60 on HDMI-A-1, then starts the app
-        cage@.service           Base cage service unit
-        cage@.service.d/        Drop-ins (zz-launcher.conf runs the launcher; debug.conf is for debugging)
+- Patient mobile application workflow
+- Dummy exercise-session recording
+- Exercise prescriptions
+- Local session-log storage
+- Offline pending-log queue
+- Synchronization when internet connectivity returns
+- Staff monitoring dashboard
+- Compliance and missed-session flags
+- Authentication and role-based access control
 
-The compiled `/opt/QMMCRehab/qmmc-rehab` executable is not in this repository.
+## Scope Limitation
 
-## Option 1: Run in a browser (any PC)
+This proof of concept does not yet include:
 
-Requirements: Python 3, Chrome or Edge, a webcam, and internet access (MediaPipe loads from the jsDelivr CDN).
+- Camera pose estimation
+- Deep learning or machine learning models
+- Wearable devices
+- Sensors
+- Physical markers
+- Continuous video streaming
+- Raw video storage
 
-    git clone -b kiosk-prototype https://github.com/qrdgalbano-arch/pd1_software.git
-    cd pd1_software/kiosk/prototype
-    python3 -m http.server 8000
+The final pose-estimation component may be integrated in a later development phase.
 
-Open http://localhost:8000/ and allow camera access.
+## Planned Technology Stack
 
-Short demo: http://localhost:8000/?reps=2&rest=10 (2 reps per leg per set, 10 s rest).
+- Flutter and Dart
+- Riverpod
+- ObjectBox
+- Dio
+- FastAPI and Python
+- PostgreSQL
+- SQLAlchemy and Alembic
+- Bootstrap 5
+- Chart.js
+- Docker and Docker Compose
+- Nginx
+- Git and GitHub
 
-If the landmark dots are not on the body, change "Pose view rotation" under the camera view (Auto / 0 / 90 / -90).
+## Development Approach
 
-## Option 2: Run on the kiosk (Ubuntu, cage + Wayland)
+The system will be developed in the following order:
 
-Requirements: `cage`, `wlr-randr`, `speech-dispatcher`, the `qmmc-rehab` executable in `/opt/QMMCRehab/`, and a `kiosk` account that auto-logs in on tty1.
+1. Repository setup
+2. Backend foundation
+3. Database models
+4. Authentication and security
+5. Prescription management
+6. Flutter mobile application shell
+7. Dummy exercise-session module
+8. Local database and offline queue
+9. API synchronization
+10. Notifications and compliance checking
+11. Staff dashboard
+12. Testing and validation
+13. Production and deployment preparation
 
-    sudo mkdir -p /opt/QMMCRehab/resources/content/prototype
-    sudo cp -r kiosk/prototype/. /opt/QMMCRehab/resources/content/prototype/
-    sudo install -m 755 kiosk-station/kiosk/qmmc-kiosk-launch /usr/local/bin/qmmc-kiosk-launch
-    sudo mkdir -p /etc/systemd/system/cage@.service.d
-    sudo cp kiosk-station/kiosk/cage@.service.d/zz-launcher.conf /etc/systemd/system/cage@.service.d/
-    sudo systemctl daemon-reload
-    sudo systemctl restart cage@tty1
+## Developer
 
-Do not copy `debug.conf` into production unless you are debugging.
+- REAGAN
 
-Check the service with:
+## Repository
 
-    systemctl status cage@tty1
-    journalctl -u cage@tty1 -b
+qrdgalbano-arch/qmmc_pd1_poc
+## Validation and Deployment
 
-## Workflow
-
-Patient ID (7 digits) -> exercise list -> instructions -> Start Session -> target pose -> position check -> avatar mirrors patient -> choose leg -> reps counted when form is correct -> switch leg -> 3-minute rest -> set 2 -> summary.
-
-## ROM summary rules (prototype, unvalidated)
-
-- SLR: raw average above 65 deg is reported as "Within Normal Limits". 15 deg is added only to the summary average.
-- PLF: threshold 132 deg.
-- Labels are exactly "Within Normal Limits" and "Below Normal Limits".
-
-Settings live in `kiosk/prototype/config.js`.
-
-## Known limitations
-
-- The moving leg can occlude the resting leg during PLF tracking.
-- The older `kiosk/prototype/README.md` lists earlier thresholds (SLR 70 deg, PLF 135 deg). Treat `config.js` and the rules above as current.
+- See [TESTING.md](TESTING.md) for automated backend tests, Flutter checks, runtime smoke tests, and POC test limitations.
+- See [DEPLOYMENT.md](DEPLOYMENT.md) for production-environment setup, Docker Compose deployment, backups, rollback, HTTPS requirements, Android signing, and deployment limitations.
+- Use `docker-compose.production.yml` only with a private, untracked `.env.production` created from `.env.production.example`.
